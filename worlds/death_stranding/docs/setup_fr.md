@@ -71,7 +71,7 @@ La part de pièges se règle dans le YAML (`trap_percentage`).
 Les résines, métaux, céramiques, produits chimiques et alliages sont stockés **par installation** dans le jeu, pas dans le sac à dos. Chaque objet « matériau » reçu est crédité au stock d'**une installation tirée au hasard** parmi les 39 (tirage reproductible ; la ligne « Item applied » du journal indique laquelle). `/ds_stock_mode target` désactive le hasard et crédite toujours l'installation choisie avec `/ds_stock_target <installation>` ; `/ds_stock_pool Nom1; Nom2` limite le tirage à certaines installations (`/ds_stock_pool all` pour tout reprendre). `/ds_stock` affiche les 6 valeurs d'une installation (`/ds_stock Port Knot City` pour une autre) : ouvre d'abord son menu en jeu pour comparer.
 
 ### « Episode N Access »
-Ils n'agissent pas dans le jeu lui-même. Ils structurent la logique de génération et, avec `episode_gating`, retiennent les checks d'un épisode tant que son accès n'est pas reçu.
+Ils n'agissent pas dans le jeu lui-même. Ils structurent la logique de génération et, avec `episode_gating`, retiennent les checks d'un épisode tant que son accès n'est pas reçu (`sequential` : avec tous les accès précédents ; `independent` : son accès seul).
 
 ## DeathLink
 Active `death_link` dans le YAML puis régénère. Le client lit la vie de Sam : quand elle tombe à 0, il prévient les autres joueurs ; à la réception d'un DeathLink, il met la vie de Sam à 0 (dès qu'elle est lisible). Une mort provoquée par un DeathLink n'est pas renvoyée (20 s) et une mort envoyée bloque les envois pendant 30 s.

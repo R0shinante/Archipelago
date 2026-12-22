@@ -68,7 +68,7 @@ En complément, le client lit le titre de chaque point de contrôle (« Commande
 |---|---|---|---|
 | `goal` | `finish_episode_14`, `finish_episode_12` | `finish_episode_14` | Condition de victoire |
 | `trap_percentage` | 0 à 100 | 15 | Part du remplissage transformée en pièges |
-| `episode_gating` | `false`, `true` | `false` | Retient l'envoi des checks d'un épisode N tant que « Episode 1 Access » à « Episode N Access » ne sont pas reçus (`/ds_held` liste les checks retenus) |
+| `episode_gating` | `off`, `sequential`, `independent` (`false`/`true` = `off`/`sequential`) | `off` | Retient l'envoi des checks d'un épisode N. `sequential` : tant que « Episode 1 Access » à « Episode N Access » ne sont pas **tous** reçus. `independent` : tant que « Episode N Access » seul n'est pas reçu, quels que soient les autres accès (`/ds_held` liste les checks retenus) |
 | `starting_episodes` | 0 à 5 | 0 | Objets « Episode N Access » donnés au départ (tirés au hasard, épisode 1 compris) |
 | `death_link` | vrai / faux | faux | DeathLink |
 | `likes_checks` / `likes_step` | 0 à 50 / 100 à 10000 | 0 / 1000 | Nombre de checks de likes (0 = désactivé) / likes par palier |
@@ -169,7 +169,7 @@ Toutes ces commandes sont **désactivées par défaut** : elles répondent « De
 - **Aucun verrouillage en jeu.** Les accès d'épisode n'empêchent pas de jouer ; `episode_gating` ne fait que retenir l'envoi des checks (ils survivent à un redémarrage du client, `/check` les envoie sans tenir compte de la retenue).
 - **Équipements compensés, pas débloqués.** Écrire la mémoire ne permet pas de créer ni de débloquer un équipement (chaque pièce est liée à des objets vivants du jeu) : ils donnent un effet ponctuel ou des matériaux ([table](docs/setup_fr.md)). Les effets ne modifient jamais durablement l'équilibre du jeu. Cette compensation reste à confirmer en jeu.
 - **Commandes optionnelles.** 19 des 70 commandes sont optionnelles (6, 10-13, 15, 17, 25, 26, 29, 31, 35, 37, 40, 42, 45, 56, 57, 66 : tutoriels de construction, pizzas…). Ce sont des checks, mais la génération n'y place jamais d'objet de progression.
-- **Victoire.** Validée en jeu pour la n°70 (objectif épisode 14, 30 s à 1 min après la sauvegarde qui suit le générique) et la n°68 (objectif épisode 12). Avec `episode_gating`, elle attend les accès à tous les épisodes jusqu'au but. Si elle ne part pas : `/check <nom du lieu>`.
+- **Victoire.** Validée en jeu pour la n°70 (objectif épisode 14, 30 s à 1 min après la sauvegarde qui suit le générique) et la n°68 (objectif épisode 12). Avec `episode_gating: sequential`, elle attend les accès à tous les épisodes jusqu'au but ; avec `independent`, seulement l'accès de l'épisode but. Si elle ne part pas : `/check <nom du lieu>`.
 - **Commande non identifiée.** Si le jeu n'a pas écrit de point de contrôle avant la commande suivante et qu'elle n'a pas de clé de fin connue (n°1, et les commandes 🟡 non rejouées), le client le signale avec la commande probable et le `/check` à taper.
 - **Client fermé pendant une commande.** Elle est rattrapée au lancement si sa clé de fin est dans la partie chargée ou si les titres la prouvent ; sinon `/check`. Par prudence, rien n'est déduit si l'épisode du titre dépasse de plus d'un celui de votre commande la plus avancée connue (autre sauvegarde, client lancé en cours de partie).
 - **Autres langues** : suppositions non vérifiées (voir plus haut).

@@ -97,6 +97,11 @@ class DeathStrandingWorld(World):
             self.multiworld.regions.append(region)
             if ep == 0:
                 previous.connect(region, "Debut -> Prologue")
+            elif self.options.episode_gating.value == 2:      # mode independent : chaque episode ne depend que de son propre objet
+                menu.connect(
+                    region, f"Menu -> Episode {ep}",
+                    lambda state, n=f"Episode {ep} Access": state.has(n, self.player),
+                )
             else:
                 item_name = f"Episode {ep} Access"
                 previous.connect(
@@ -178,6 +183,7 @@ class DeathStrandingWorld(World):
         return {
             "goal_episode": self.goal_episode,
             "episode_gating": bool(self.options.episode_gating.value),
+            "episode_gating_mode": ("off", "sequential", "independent")[self.options.episode_gating.value],
             "starting_items": list(self.starting_items),
             "death_link": bool(self.options.death_link.value),
             "likes_checks": self.options.likes_checks.value,

@@ -5,7 +5,7 @@ The player options page is on the Archipelago website, or in the YAML generated 
 
 ## What does the randomizer do?
 The 70 main story orders (no. 1 to 70, from the prologue to Episode 14; 19 of them optional) are the checks. "Episode N Access" items shape the generation logic
-(an episode is "reachable" once its item is received) and, with the `episode_gating` option, hold back the checks of an episode until its access is received. They do not lock the game itself: you can play the story without having received them.
+(an episode is "reachable" once its item is received) and, with the `episode_gating` option, hold back the checks of an episode until its access is received (`sequential`: with all earlier accesses too; `independent`: its own access alone). They do not lock the game itself: you can play the story without having received them.
 Other items (equipment, resources, traps) are shuffled into the multiworld.
 
 ## What is the goal?

@@ -10,11 +10,18 @@ class Goal(Choice):
     default = 0
 
 
-class EpisodeGating(Toggle):
-    """Holds back main-order checks until the items "Episode 1 Access" to "Episode N Access" have all been received (N = the order's episode).
+class EpisodeGating(Choice):
+    """Holds back main-order checks until the matching "Episode N Access" items have been received.
+    sequential: the checks of episode N wait for "Episode 1 Access" to "Episode N Access" (all of them).
+    independent: the checks of episode N only wait for "Episode N Access", whatever the other accesses.
     The game itself is not locked: the order finishes normally and its check is sent as soon as the item arrives.
     Likes, order-progress, standard-order and bot-order checks are never held back."""
     display_name = "Hold checks behind episode access"
+    option_off = 0
+    option_sequential = 1
+    option_independent = 2
+    alias_false = 0
+    alias_true = 1
     default = 0
 
 

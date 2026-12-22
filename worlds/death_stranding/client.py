@@ -895,8 +895,13 @@ def order_type_milestones(base_id: int, current: int, baseline: int, step: int, 
 REPAIR_WINDOW = 300.0      # secondes : delai maximal entre la hausse du total et l'apparition de la cle « repair » (releves en jeu : 36 a 124 s, selon les dialogues)
 
 
+def episodes_needed(ep: int, mode: str = "sequential") -> typing.List[int]:
+    """Objets « Episode N Access » exigés pour un lieu de l'épisode `ep` : tous les précédents (sequential) ou le sien seul (independent)."""
+    return [ep] if mode == "independent" else list(range(1, ep + 1))
+
+
 def episodes_held(codes: typing.Iterable[int], received_episodes: typing.Set[int],
-                  episode_of: typing.Optional[typing.Dict[int, int]] = None) -> typing.Set[int]:
+                  episode_of: typing.Optional[typing.Dict[int, int]] = None, mode: str = "sequential") -> typing.Set[int]:
     """Option « retenir les checks selon les acces d'episode » : parmi `codes`, ceux qu'il faut garder en attente.
     Meme regle que la logique de generation (create_regions) : un lieu de l'episode N (N >= 1) demande les objets Episode 1 a N Access.
     `received_episodes` = numeros des objets « Episode N Access » deja recus (objets de depart compris). Un lieu hors des episodes
@@ -905,7 +910,7 @@ def episodes_held(codes: typing.Iterable[int], received_episodes: typing.Set[int
     held = set()
     for code in codes:
         ep = episode_of.get(code)
-        if ep and any(e not in received_episodes for e in range(1, ep + 1)):
+        if ep and any(e not in received_episodes for e in episodes_needed(ep, mode)):
             held.add(code)
     return held
 
@@ -1322,11 +1327,12 @@ async def _game_watcher_loop(ctx: DeathStrandingContext) -> None:
         if ctx.slot_data.get("episode_gating"):
             received = {int(m.group(1)) for m in (re.fullmatch(r"Episode (\d+) Access", ctx.item_names.lookup_in_game(i.item)) for i in ctx.items_received) if m}
             received |= {int(m.group(1)) for m in (re.fullmatch(r"Episode (\d+) Access", n) for n in ctx.slot_data.get("starting_items", [])) if m}
-            held = episodes_held(ctx.save_checks - ctx.checked_locations, received)
+            mode = ctx.slot_data.get("episode_gating_mode") or "sequential"
+            held = episodes_held(ctx.save_checks - ctx.checked_locations, received, mode=mode)
             if held != ctx.held_codes:
                 for code in sorted(held - ctx.held_codes - ctx.held_logged):
                     ep = EPISODE_OF_LOCATION[code]
-                    missing = [e for e in range(1, ep + 1) if e not in received]
+                    missing = [e for e in episodes_needed(ep, mode) if e not in received]
                     logger.info(f"Check held back (missing items: {', '.join(f'Episode {e} Access' for e in missing)}): {ctx.location_names.lookup_in_game(code)}")
                     ctx.held_logged.add(code)
                 for code in sorted(ctx.held_codes - held):

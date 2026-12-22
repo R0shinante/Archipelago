@@ -71,7 +71,7 @@ Equipment cannot be unlocked in the game by writing memory (each piece is tied t
 Resins, metals, ceramics, chemicals and special alloys are stored **per facility** in the game, not in the backpack. Each received material item is credited to the stock of **one facility drawn at random** among the 39 (reproducible draw; the "Item applied" log line says which). `/ds_stock_mode target` turns the randomness off and always credits the facility chosen with `/ds_stock_target <facility>`; `/ds_stock_pool Name1; Name2` limits the draw to some facilities (`/ds_stock_pool all` to take them all again). `/ds_stock` shows the six values of a facility (`/ds_stock Port Knot City` for another one): open the facility's menu in game first to compare.
 
 ### "Episode N Access"
-They do nothing in the game itself. They shape the generation logic and, with `episode_gating`, hold back the checks of an episode until its access is received.
+They do nothing in the game itself. They shape the generation logic and, with `episode_gating`, hold back the checks of an episode until its access is received (`sequential`: together with all earlier accesses; `independent`: its own access alone).
 
 ## DeathLink
 Enable `death_link` in the YAML and regenerate. The client reads Sam's health: when it drops to 0 it warns the other players, and when a DeathLink is received it sets Sam's health to 0 (as soon as it is readable). A death caused by a DeathLink is not sent back (20 s) and a sent death blocks sending for 30 s.

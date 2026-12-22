@@ -68,7 +68,7 @@ In addition, the client reads the title of each checkpoint ("Order completed: No
 |---|---|---|---|
 | `goal` | `finish_episode_14`, `finish_episode_12` | `finish_episode_14` | Victory condition |
 | `trap_percentage` | 0 to 100 | 15 | Share of filler turned into traps |
-| `episode_gating` | `false`, `true` | `false` | Holds back the checks of episode N until "Episode 1 Access" to "Episode N Access" are received (`/ds_held` lists held checks) |
+| `episode_gating` | `off`, `sequential`, `independent` (`false`/`true` = `off`/`sequential`) | `off` | Holds back the checks of episode N. `sequential`: until "Episode 1 Access" to "Episode N Access" are **all** received. `independent`: until "Episode N Access" alone is received, whatever the other accesses (`/ds_held` lists held checks) |
 | `starting_episodes` | 0 to 5 | 0 | "Episode N Access" items given at the start (random, episode 1 included) |
 | `death_link` | true / false | false | DeathLink |
 | `likes_checks` / `likes_step` | 0 to 50 / 100 to 10000 | 0 / 1000 | Number of likes checks (0 = disabled) / likes per milestone |
@@ -169,7 +169,7 @@ All of these are **disabled by default**: they answer "Debug command disabled" u
 - **No in-game locking.** Episode accesses do not stop you from playing; `episode_gating` only holds back the sending of checks (they survive a client restart, `/check` sends them regardless of the hold).
 - **Equipment is compensated, not unlocked.** Writing memory cannot create or unlock equipment (each piece is tied to live game objects): it gives a one-shot effect or materials ([table](docs/setup_en.md)). Effects never permanently change the game's balance. This compensation is still to be confirmed in game.
 - **Optional orders.** 19 of the 70 orders are optional (6, 10-13, 15, 17, 25, 26, 29, 31, 35, 37, 40, 42, 45, 56, 57, 66: construction tutorials, pizzas…). They are checks, but generation never places a progression item on them.
-- **Victory.** Validated in game for no. 70 (episode 14 goal, 30 s to 1 min after the save that follows the credits) and no. 68 (episode 12 goal). With `episode_gating`, it waits for the accesses to every episode up to the goal. If it does not go out: `/check <location name>`.
+- **Victory.** Validated in game for no. 70 (episode 14 goal, 30 s to 1 min after the save that follows the credits) and no. 68 (episode 12 goal). With `episode_gating: sequential`, it waits for the accesses to every episode up to the goal; with `independent`, only for the goal episode's access. If it does not go out: `/check <location name>`.
 - **Unidentified order.** If the game wrote no checkpoint before the next order and it has no known end key (no. 1, and the 🟡 orders not replayed), the client reports it with the likely order and the `/check` to type.
 - **Client closed during an order.** It is caught up at launch if its end key is in the loaded game or if the titles prove it; otherwise `/check`. As a safeguard nothing is inferred if the title's episode is more than one ahead of your most advanced known order (another save, client started mid-game).
 - **Other languages**: unverified guesses (see above).

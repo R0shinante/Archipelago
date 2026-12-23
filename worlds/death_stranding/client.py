@@ -895,6 +895,12 @@ def order_type_milestones(base_id: int, current: int, baseline: int, step: int, 
 REPAIR_WINDOW = 300.0      # secondes : delai maximal entre la hausse du total et l'apparition de la cle « repair » (releves en jeu : 36 a 124 s, selon les dialogues)
 
 
+def victory_ready(last: int, manual_checks: typing.Set[int], save_checks: typing.Set[int], held_codes: typing.Set[int]) -> bool:
+    """Victoire : la derniere commande de l'objectif a ete terminee DANS LA PARTIE (detection) ou cochee a la main, et son check n'est pas retenu.
+    Les lieux deja coches cote serveur (collect / release d'un autre joueur) ne comptent pas : ils ne prouvent pas que la commande est faite."""
+    return last in manual_checks or last in (save_checks - held_codes)
+
+
 def episodes_needed(ep: int, mode: str = "sequential") -> typing.List[int]:
     """Objets « Episode N Access » exigés pour un lieu de l'épisode `ep` : tous les précédents (sequential) ou le sien seul (independent)."""
     return [ep] if mode == "independent" else list(range(1, ep + 1))
@@ -1675,7 +1681,7 @@ async def _game_watcher_loop(ctx: DeathStrandingContext) -> None:
         # 3. Victory: last order of the goal episode
         goal_ep = ctx.slot_data.get("goal_episode", 14)
         last = location_name_to_id[EPISODES[goal_ep][-1]]
-        if not ctx.finished and last in (ctx.checked_locations | ctx.manual_checks | (ctx.save_checks - ctx.held_codes)):
+        if not ctx.finished and victory_ready(last, ctx.manual_checks, ctx.save_checks, ctx.held_codes):
             ctx.finished = True
             logger.info(f"Goal reached: {EPISODES[goal_ep][-1]} completed, victory sent to the server.")
             await ctx.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])

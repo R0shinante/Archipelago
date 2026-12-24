@@ -204,3 +204,14 @@ def implied_completed(n: int, known: "set[int] | frozenset[int]" = frozenset()) 
     out.discard(n)
     return sorted(out)
 
+
+
+# Spheres des commandes principales : paliers d'episodes. Les episodes d'un palier ne sont atteignables (logique) qu'apres ceux du palier precedent ;
+# prologue + episodes 1 et 2 forment la sphere 1 (leurs objets « Episode 1/2 Access » sont donnes au depart), le dernier palier regroupe les episodes restants.
+EPISODE_SPHERES: list[tuple[int, ...]] = [(0, 1, 2), (3,), (4, 5), (6, 7), (8,), (9, 10, 11, 12, 13, 14)]
+FREE_EPISODE_ACCESS = (1, 2)      # objets d'acces donnes au depart (sphere 1)
+
+
+def sphere_of_episode(ep: int) -> int:
+    """Numero (1..6) de la sphere d'un episode."""
+    return next(i for i, eps in enumerate(EPISODE_SPHERES, 1) if ep in eps)

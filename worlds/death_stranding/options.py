@@ -34,7 +34,8 @@ class TrapPercentage(Range):
 
 
 class StartingEpisodes(Range):
-    """Number of "Episode N Access" items given at the start (episodes drawn at random among those of the game, episode 1 included).
+    """Number of extra "Episode N Access" items given at the start (episodes 3 and later, drawn at random among those of the game).
+    Episode 1 and 2 Access are always given at the start (prologue, episode 1 and 2 are in sphere 1).
     These items only affect generation logic: the game is not locked."""
     display_name = "Extra starting episodes"
     range_start = 0

@@ -4,7 +4,7 @@ from BaseClasses import Item, ItemClassification, LocationProgressType, Region, 
 from worlds.AutoWorld import WebWorld, World
 from worlds.LauncherComponents import Component, Type, components, launch_subprocess
 
-from .data import BASE_ID, EPISODE_TITLES, EPISODES, EXTRA_FILLER_ITEMS, EXTRA_FILLER2_ITEMS, EXTRA_FILLER3_ITEMS, EXTRA_FILLER4_ITEMS, EXTRA_TRAP_ITEMS, FILLER_ITEMS, OPTIONAL_ORDERS, TRAP_ITEMS, USEFUL_ITEMS
+from .data import BASE_ID, EPISODE_SPHERES, FREE_EPISODE_ACCESS, sphere_of_episode, EPISODE_TITLES, EPISODES, EXTRA_FILLER_ITEMS, EXTRA_FILLER2_ITEMS, EXTRA_FILLER3_ITEMS, EXTRA_FILLER4_ITEMS, EXTRA_TRAP_ITEMS, FILLER_ITEMS, OPTIONAL_ORDERS, TRAP_ITEMS, USEFUL_ITEMS
 from .items import DeathStrandingItem, item_name_to_id, item_table
 from .locations import (DeathStrandingLocation, likes_location_name, likes_location_table, location_name_to_id, location_table,
                         order_progress_location_name, order_progress_location_table, standard_order_location_name,
@@ -76,9 +76,10 @@ class DeathStrandingWorld(World):
         n = self.options.starting_episodes.value
         self.goal_episode = 14 if self.options.goal == 0 else 12
         # seuls les épisodes jusqu'à l'objectif existent dans la partie : sinon (objectif épisode 12) un tirage sur 13 ou 14 serait perdu
-        candidates = [f"Episode {e} Access" for e in sorted(EPISODES) if 0 < e <= self.goal_episode]
+        free = [f"Episode {e} Access" for e in FREE_EPISODE_ACCESS if e <= self.goal_episode]     # sphere 1 : donnes au depart
+        candidates = [f"Episode {e} Access" for e in sorted(EPISODES) if 0 < e <= self.goal_episode and e not in FREE_EPISODE_ACCESS]
         self.random.shuffle(candidates)
-        self.starting_items = candidates[:n]
+        self.starting_items = free + candidates[:n]
 
     def create_regions(self) -> None:
         menu = Region("Menu", self.player, self.multiworld)
@@ -95,21 +96,23 @@ class DeathStrandingWorld(World):
                 if code - BASE_ID in OPTIONAL_ORDERS:        # commande optionnelle (pizza) : jamais d'objet de progression dessus
                     location.progress_type = LocationProgressType.EXCLUDED
                 region.locations.append(location)
+            event = DeathStrandingLocation(self.player, f"Episode {ep} reached (event)", None, region)
+            event.place_locked_item(DeathStrandingItem(f"Episode {ep} reached", ItemClassification.progression, None, self.player))
+            region.locations.append(event)
             self.multiworld.regions.append(region)
             regions_by_ep[ep] = region
+            # sphere de l'episode : il exige que tous les episodes du palier precedent soient atteints (profondeur de sphere = numero du palier)
+            tier = sphere_of_episode(ep)
+            before = [e for e in EPISODE_SPHERES[tier - 2] if e <= self.goal_episode] if tier > 1 else []
+
+            def rule(state, ep=ep, before=tuple(before)):
+                return state.has(f"Episode {ep} Access", self.player) and all(state.has(f"Episode {e} reached", self.player) for e in before)
             if ep == 0:
                 previous.connect(region, "Debut -> Prologue")
             elif self.options.episode_gating.value == 2:      # mode independent : chaque episode ne depend que de son propre objet
-                menu.connect(
-                    region, f"Menu -> Episode {ep}",
-                    lambda state, n=f"Episode {ep} Access": state.has(n, self.player),
-                )
+                menu.connect(region, f"Menu -> Episode {ep}", rule)
             else:
-                item_name = f"Episode {ep} Access"
-                previous.connect(
-                    region, f"Episode {ep - 1} -> Episode {ep}",
-                    lambda state, n=item_name: state.has(n, self.player),
-                )
+                previous.connect(region, f"Episode {ep - 1} -> Episode {ep}", rule)
             previous = region
         # Paliers (likes, progression, standard, bot) : chaque palier k exige le palier k-1 (objet evenement interne). La profondeur de sphere = l'index du
         # palier : le 15 est toujours plus loin que le 1, quel que soit le rythme du joueur. « progression_balancing » ramene alors les objets utiles

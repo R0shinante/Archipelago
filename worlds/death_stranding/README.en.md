@@ -69,7 +69,7 @@ In addition, the client reads the title of each checkpoint ("Order completed: No
 | `goal` | `finish_episode_14`, `finish_episode_12` | `finish_episode_14` | Victory condition |
 | `trap_percentage` | 0 to 100 | 15 | Share of filler turned into traps |
 | `episode_gating` | `off`, `sequential`, `independent` (`false`/`true` = `off`/`sequential`) | `off` | Holds back the checks of episode N. `sequential`: until "Episode 1 Access" to "Episode N Access" are **all** received. `independent`: until "Episode N Access" alone is received, whatever the other accesses (`/ds_held` lists held checks) |
-| `starting_episodes` | 0 to 5 | 0 | "Episode N Access" items given at the start (random, episode 1 included) |
+| `starting_episodes` | 0 to 5 | 0 | Extra "Episode N Access" items given at the start (episode 3 onwards, random). "Episode 1 Access" and "Episode 2 Access" are always given at the start |
 | `death_link` | true / false | false | DeathLink |
 | `likes_checks` / `likes_step` | 0 to 50 / 100 to 10000 | 0 / 1000 | Number of likes checks (0 = disabled) / likes per milestone |
 | `order_checks` / `order_step` | 0 to 100 / 1 to 50 | 0 / 3 | Order-progress checks / steps per milestone |
@@ -79,6 +79,8 @@ In addition, the client reads the title of each checkpoint ("Order completed: No
 **Milestones** (likes, steps, standard, bot) are counted **since the slot's first connection** (the baseline is set then) and need no save. `/ds_likes`, `/ds_orders`, `/ds_standard` and `/ds_bot` show progress, `/ds_..._rebase` resets the baseline. Likes received through "Likes Pack" items do not count.
 
 **Milestone spheres (generation logic).** Within each milestone type (likes, order progress, standard, bot), milestone *k* requires milestone *k-1* in the generation logic, so milestone 15 is always further than milestone 1, whatever the steps you chose and your pace. This lets Archipelago's usual `progression_balancing` option do its job: it keeps items other players need early away from the late milestones. No relation with the "Episode N Access" items.
+
+**Main-order spheres (generation logic).** Episodes are grouped into spheres: prologue + episodes 1 and 2 in sphere 1 ("Episode 1 Access" and "Episode 2 Access" are given at the start), episode 3 in sphere 2, episodes 4 and 5 in sphere 3, episodes 6 and 7 in sphere 4, episode 8 in sphere 5, episodes 9 to 14 in sphere 6. An episode is only reachable after those of the previous sphere, **in addition to** its "Episode N Access" item: the stated sphere is therefore a minimum, and the position of the access item can push it back. With `progression_balancing`, items other players need are pulled towards the early spheres.
 
 - **Order progress:** counts completed objective steps, all types combined (standard deliveries, bots, objectives of a main order); returned lost cargo is not counted.
 - **Standard orders:** the game's exact counter. They only exist in game after no. 9.

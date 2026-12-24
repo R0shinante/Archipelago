@@ -69,7 +69,7 @@ En complément, le client lit le titre de chaque point de contrôle (« Commande
 | `goal` | `finish_episode_14`, `finish_episode_12` | `finish_episode_14` | Condition de victoire |
 | `trap_percentage` | 0 à 100 | 15 | Part du remplissage transformée en pièges |
 | `episode_gating` | `off`, `sequential`, `independent` (`false`/`true` = `off`/`sequential`) | `off` | Retient l'envoi des checks d'un épisode N. `sequential` : tant que « Episode 1 Access » à « Episode N Access » ne sont pas **tous** reçus. `independent` : tant que « Episode N Access » seul n'est pas reçu, quels que soient les autres accès (`/ds_held` liste les checks retenus) |
-| `starting_episodes` | 0 à 5 | 0 | Objets « Episode N Access » donnés au départ (tirés au hasard, épisode 1 compris) |
+| `starting_episodes` | 0 à 5 | 0 | Objets « Episode N Access » supplémentaires donnés au départ (épisodes 3 et suivants, tirés au hasard). « Episode 1 Access » et « Episode 2 Access » sont toujours donnés au départ |
 | `death_link` | vrai / faux | faux | DeathLink |
 | `likes_checks` / `likes_step` | 0 à 50 / 100 à 10000 | 0 / 1000 | Nombre de checks de likes (0 = désactivé) / likes par palier |
 | `order_checks` / `order_step` | 0 à 100 / 1 à 50 | 0 / 3 | Checks de progression des commandes / étapes par palier |
@@ -79,6 +79,8 @@ En complément, le client lit le titre de chaque point de contrôle (« Commande
 **Les paliers** (likes, étapes, standard, bot) se comptent **depuis la première connexion** du slot (la base est fixée à ce moment-là) et ne demandent aucune sauvegarde. `/ds_likes`, `/ds_orders`, `/ds_standard` et `/ds_bot` affichent la progression, `/ds_..._rebase` refixe la base. Les likes reçus par des objets « Likes Pack » ne comptent pas.
 
 **Sphères des paliers (logique de génération).** Dans chaque type de palier (likes, progression des commandes, standard, bot), le palier *k* exige le palier *k-1* dans la logique de génération : le palier 15 est donc toujours plus loin que le palier 1, quels que soient les steps choisis et ton rythme. L'option habituelle d'Archipelago `progression_balancing` peut alors faire son travail : elle évite que des objets dont les autres joueurs ont besoin tôt se retrouvent sur les derniers paliers. Aucun lien avec les objets « Episode N Access ».
+
+**Sphères des commandes principales (logique de génération).** Les épisodes sont répartis en sphères : prologue + épisodes 1 et 2 en sphère 1 (« Episode 1 Access » et « Episode 2 Access » sont donnés au départ), épisode 3 en sphère 2, épisodes 4 et 5 en sphère 3, épisodes 6 et 7 en sphère 4, épisode 8 en sphère 5, épisodes 9 à 14 en sphère 6. Un épisode n'est atteignable qu'après ceux de la sphère précédente, **en plus** de son objet « Episode N Access » : la sphère indiquée est donc un minimum, la place de l'objet d'accès peut la reculer. Avec `progression_balancing`, les objets utiles aux autres joueurs sont ramenés vers les premières sphères.
 
 - **Progression des commandes :** compte les étapes d'objectif accomplies, tous types confondus (livraisons standard, bots, objectifs d'une commande principale) ; pas les marchandises perdues rendues.
 - **Commandes standard :** compteur exact du jeu. Elles n'existent en jeu qu'après la n°9.

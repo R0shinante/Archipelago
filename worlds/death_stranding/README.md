@@ -78,9 +78,11 @@ En complément, le client lit le titre de chaque point de contrôle (« Commande
 
 **Les paliers** (likes, étapes, standard, bot) se comptent **depuis la première connexion** du slot (la base est fixée à ce moment-là) et ne demandent aucune sauvegarde. `/ds_likes`, `/ds_orders`, `/ds_standard` et `/ds_bot` affichent la progression, `/ds_..._rebase` refixe la base. Les likes reçus par des objets « Likes Pack » ne comptent pas.
 
+**Sphères des paliers (logique de génération).** Dans chaque type de palier (likes, progression des commandes, standard, bot), le palier *k* exige le palier *k-1* dans la logique de génération : le palier 15 est donc toujours plus loin que le palier 1, quels que soient les steps choisis et ton rythme. L'option habituelle d'Archipelago `progression_balancing` peut alors faire son travail : elle évite que des objets dont les autres joueurs ont besoin tôt se retrouvent sur les derniers paliers. Aucun lien avec les objets « Episode N Access ».
+
 - **Progression des commandes :** compte les étapes d'objectif accomplies, tous types confondus (livraisons standard, bots, objectifs d'une commande principale) ; pas les marchandises perdues rendues.
 - **Commandes standard :** compteur exact du jeu. Elles n'existent en jeu qu'après la n°9.
-- **Commandes de bot :** compteur déduit de deux compteurs internes du jeu ; le check arrive environ 90 s après la livraison. Elles n'existent qu'à partir de la n°24 environ, et le compteur dont dépend ce calcul manque dans certaines sauvegardes : `/ds_bot` dit alors « unavailable for now » et aucun palier de bot ne part (le reste fonctionne). Si cela persiste après plusieurs livraisons de bot, mettez `bot_checks` à 0. Une marchandise perdue rendue compte comme une livraison de bot.
+- **Commandes de bot :** compteur déduit de deux compteurs internes du jeu ; le check arrive environ 90 s après la livraison. Le client les ignore (ni base ni palier) tant que la commande n°24 n'est pas terminée, aucune commande de bot n'existant avant. Le compteur dont dépend ce calcul manque dans certaines sauvegardes : `/ds_bot` dit alors « unavailable for now » et aucun palier de bot ne part (le reste fonctionne). Si cela persiste après plusieurs livraisons de bot, mettez `bot_checks` à 0. Une marchandise perdue rendue compte comme une livraison de bot.
 
 Une fois le YAML prêt : Launcher → **Generate** (le zip `AP_xxxxxxxx.zip` apparaît dans `output`), puis **Host**, et notez l'adresse (par défaut `localhost:38281`).
 

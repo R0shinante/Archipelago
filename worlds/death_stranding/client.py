@@ -270,6 +270,9 @@ class DeathStrandingCommandProcessor(ClientCommandProcessor):
         if t is None:
             self._explain_types_failure()
             return
+        if kind == "bot" and not bot_orders_unlocked(self.ctx.save_checks, self.ctx.checked_locations, self.ctx.manual_checks):
+            self.output(f"Deliveries of {label}: locked until Order {BOT_UNLOCK_ORDER} is completed (no bot order exists before that).")
+            return
         if t[kind] is None:
             self.output(f"Deliveries of {label}: unavailable for now (the \"total\" counter does not exist yet on this save; the game creates it later).")
             return
@@ -284,6 +287,9 @@ class DeathStrandingCommandProcessor(ClientCommandProcessor):
         t = self.ctx.memory.read_order_types()
         if t is None:
             self._explain_types_failure()
+            return
+        if kind == "bot" and not bot_orders_unlocked(self.ctx.save_checks, self.ctx.checked_locations, self.ctx.manual_checks):
+            self.output(f"Bot orders are locked until Order {BOT_UNLOCK_ORDER} is completed: no baseline to set yet.")
             return
         if t[kind] is None:
             self.output(f"Baseline of {ORDER_TYPES[kind][2]} not set: the \"total\" counter does not exist yet on this save (the game creates it later).")
@@ -691,6 +697,7 @@ class DeathStrandingContext(CommonContext):
         self.bot_was_missing = False          # « total » absent de la table (debut de partie) : bot indisponible, base du bot differee a son apparition
         self.bot_rebase_pending = True        # base du bot a recaler sur la sauvegarde actuellement chargee (lancement du client, retour a une sauvegarde plus ancienne)
         self.bot_last_total: typing.Optional[int] = None
+        self.bot_lock_logged = False
         self.title_burst_until = 0.0
         self.title_active_logged = False
         self.title_last_main: typing.Optional[typing.Tuple[int, int]] = None
@@ -899,6 +906,16 @@ def victory_ready(last: int, manual_checks: typing.Set[int], save_checks: typing
     """Victoire : la derniere commande de l'objectif a ete terminee DANS LA PARTIE (detection) ou cochee a la main, et son check n'est pas retenu.
     Les lieux deja coches cote serveur (collect / release d'un autre joueur) ne comptent pas : ils ne prouvent pas que la commande est faite."""
     return last in manual_checks or last in (save_checks - held_codes)
+
+
+BOT_UNLOCK_ORDER = 24      # aucune commande de bot n'existe dans le jeu avant la fin de la commande n°24
+
+
+def bot_orders_unlocked(save_checks: typing.Set[int], checked_locations: typing.Set[int], manual_checks: typing.Set[int]) -> bool:
+    """Les commandes de bot ne peuvent exister qu'apres la commande n°24 : jusqu'ici, ni base ni palier de bot (evite une base posee trop tot).
+    La commande est reconnue par la detection, par le serveur (deja envoyee) ou cochee a la main."""
+    code = location_name_to_id.get(ORDER_TO_LOCATION.get(BOT_UNLOCK_ORDER, ""))
+    return code is None or code in save_checks or code in checked_locations or code in manual_checks
 
 
 def episodes_needed(ep: int, mode: str = "sequential") -> typing.List[int]:
@@ -1633,6 +1650,12 @@ async def _game_watcher_loop(ctx: DeathStrandingContext) -> None:
                         continue
                     if kind == "bot" and bot_missing:
                         continue                         # « total » n'existe pas encore : aucune base, aucun palier de bot
+                    if kind == "bot" and not bot_orders_unlocked(ctx.save_checks, ctx.checked_locations, ctx.manual_checks):
+                        if not ctx.bot_lock_logged:
+                            ctx.bot_lock_logged = True
+                            logger.info(f"Bot orders: waiting for Order {BOT_UNLOCK_ORDER} to be completed (no bot order exists before that).")
+                        continue
+                    ctx.bot_lock_logged = False
                     state = ctx.type_state.setdefault(kind, {})
                     if "baseline" not in state:
                         ready = likes_baseline_ready(ctx.type_history, in_game)

@@ -78,9 +78,11 @@ In addition, the client reads the title of each checkpoint ("Order completed: No
 
 **Milestones** (likes, steps, standard, bot) are counted **since the slot's first connection** (the baseline is set then) and need no save. `/ds_likes`, `/ds_orders`, `/ds_standard` and `/ds_bot` show progress, `/ds_..._rebase` resets the baseline. Likes received through "Likes Pack" items do not count.
 
+**Milestone spheres (generation logic).** Within each milestone type (likes, order progress, standard, bot), milestone *k* requires milestone *k-1* in the generation logic, so milestone 15 is always further than milestone 1, whatever the steps you chose and your pace. This lets Archipelago's usual `progression_balancing` option do its job: it keeps items other players need early away from the late milestones. No relation with the "Episode N Access" items.
+
 - **Order progress:** counts completed objective steps, all types combined (standard deliveries, bots, objectives of a main order); returned lost cargo is not counted.
 - **Standard orders:** the game's exact counter. They only exist in game after no. 9.
-- **Bot orders:** counter derived from two internal game counters; the check arrives about 90 s after the delivery. They only exist from about no. 24, and the counter this calculation relies on is missing from some saves: `/ds_bot` then says "unavailable for now" and no bot milestone goes out (the rest works). If this persists after several bot deliveries, set `bot_checks` to 0. Returned lost cargo counts like a bot delivery.
+- **Bot orders:** counter derived from two internal game counters; the check arrives about 90 s after the delivery. The client ignores them (no baseline, no milestone) until Order 24 is completed, since no bot order exists before that. The counter this calculation relies on is missing from some saves: `/ds_bot` then says "unavailable for now" and no bot milestone goes out (the rest works). If this persists after several bot deliveries, set `bot_checks` to 0. Returned lost cargo counts like a bot delivery.
 
 Once the YAML is ready: Launcher → **Generate** (the `AP_xxxxxxxx.zip` appears in `output`), then **Host**, and note the address (default `localhost:38281`).
 

@@ -203,3 +203,4 @@ def implied_completed(n: int, known: "set[int] | frozenset[int]" = frozenset()) 
             out |= {m for m in chain[:chain.index(n)] if m not in OPTIONAL_ORDERS}
     out.discard(n)
     return sorted(out)
+

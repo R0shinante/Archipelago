@@ -84,6 +84,7 @@ class DeathStrandingWorld(World):
         menu = Region("Menu", self.player, self.multiworld)
         self.multiworld.regions.append(menu)
         previous = menu
+        regions_by_ep: dict[int, Region] = {}
         for ep in sorted(EPISODES):
             if ep > self.goal_episode:
                 break
@@ -95,6 +96,7 @@ class DeathStrandingWorld(World):
                     location.progress_type = LocationProgressType.EXCLUDED
                 region.locations.append(location)
             self.multiworld.regions.append(region)
+            regions_by_ep[ep] = region
             if ep == 0:
                 previous.connect(region, "Debut -> Prologue")
             elif self.options.episode_gating.value == 2:      # mode independent : chaque episode ne depend que de son propre objet
@@ -109,34 +111,32 @@ class DeathStrandingWorld(World):
                     lambda state, n=item_name: state.has(n, self.player),
                 )
             previous = region
-        if self.options.likes_checks.value > 0:
-            likes_region = Region("Likes", self.player, self.multiworld)
-            for n in range(1, self.options.likes_checks.value + 1):
-                name = likes_location_name(n)
-                likes_region.locations.append(DeathStrandingLocation(self.player, name, likes_location_table[name], likes_region))
-            self.multiworld.regions.append(likes_region)
-            menu.connect(likes_region, "Menu -> Likes")
-        if self.options.order_checks.value > 0:
-            order_region = Region("Order Progress", self.player, self.multiworld)
-            for n in range(1, self.options.order_checks.value + 1):
-                name = order_progress_location_name(n)
-                order_region.locations.append(DeathStrandingLocation(self.player, name, order_progress_location_table[name], order_region))
-            self.multiworld.regions.append(order_region)
-            menu.connect(order_region, "Menu -> Order Progress")
-        if self.options.standard_checks.value > 0:
-            standard_region = Region("Standard Orders", self.player, self.multiworld)
-            for n in range(1, self.options.standard_checks.value + 1):
-                name = standard_order_location_name(n)
-                standard_region.locations.append(DeathStrandingLocation(self.player, name, standard_order_location_table[name], standard_region))
-            self.multiworld.regions.append(standard_region)
-            menu.connect(standard_region, "Menu -> Standard Orders")
-        if self.options.bot_checks.value > 0:
-            region = Region("Bot Orders", self.player, self.multiworld)
-            for n in range(1, self.options.bot_checks.value + 1):
-                name = bot_order_location_name(n)
-                region.locations.append(DeathStrandingLocation(self.player, name, bot_order_location_table[name], region))
+        # Paliers (likes, progression, standard, bot) : chaque palier k exige le palier k-1 (objet evenement interne). La profondeur de sphere = l'index du
+        # palier : le 15 est toujours plus loin que le 1, quel que soit le rythme du joueur. « progression_balancing » ramene alors les objets utiles
+        # aux autres joueurs vers les premiers paliers. Aucun lien avec les acces d'episode.
+        for label, count, name_fn, table in (
+            ("Likes", self.options.likes_checks.value, likes_location_name, likes_location_table),
+            ("Order Progress", self.options.order_checks.value, order_progress_location_name, order_progress_location_table),
+            ("Standard Orders", self.options.standard_checks.value, standard_order_location_name, standard_order_location_table),
+            ("Bot Orders", self.options.bot_checks.value, bot_order_location_name, bot_order_location_table),
+        ):
+            if count <= 0:
+                continue
+            region = Region(label, self.player, self.multiworld)
             self.multiworld.regions.append(region)
-            menu.connect(region, "Menu -> Bot Orders")
+            menu.connect(region, f"Menu -> {label}")
+            for n in range(1, count + 1):
+                name = name_fn(n)
+                previous_event = f"{label} milestone {n - 1} reached"
+                rule = (lambda state, e=previous_event: state.has(e, self.player)) if n > 1 else None
+                loc = DeathStrandingLocation(self.player, name, table[name], region)
+                event = DeathStrandingLocation(self.player, f"{label} milestone {n} reached (event)", None, region)
+                if rule:
+                    loc.access_rule = rule
+                    event.access_rule = rule
+                event.place_locked_item(DeathStrandingItem(f"{label} milestone {n} reached", ItemClassification.progression, None, self.player))
+                region.locations.append(loc)
+                region.locations.append(event)
         # Événement de victoire
         victory = DeathStrandingLocation(self.player, "Victory", None, previous)
         victory.place_locked_item(DeathStrandingItem("Victory", ItemClassification.progression, None, self.player))
